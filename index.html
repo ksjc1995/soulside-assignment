@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline Audio Recorder</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0f1117;
+        color: #e2e8f0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card {
+        background: #1a1d27;
+        border: 1px solid #2d3148;
+        border-radius: 16px;
+        padding: 40px 48px;
+        width: 420px;
+        max-width: 95vw;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      /* ── Buttons ──────────────────────────────────────── */
+      .controls {
+        display: flex;
+        gap: 12px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.15s, transform 0.1s;
+      }
+      button:disabled { opacity: 0.35; cursor: not-allowed; }
+      button:not(:disabled):active { transform: scale(0.97); }
+
+      #btn-start { background: #6366f1; color: #fff; }
+      #btn-start:not(:disabled):hover { background: #4f52d3; }
+
+      #btn-stop  { background: #ef4444; color: #fff; }
+      #btn-stop:not(:disabled):hover  { background: #dc2626; }
+
+      /* ── Status grid ──────────────────────────────────── */
+      .status-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .status-item {
+        background: #12141e;
+        border: 1px solid #2d3148;
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .status-item label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+        font-weight: 600;
+      }
+
+      /* ── Badges ───────────────────────────────────────── */
+      .status-badge, .upload-status {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 6px;
+        display: inline-block;
+        width: fit-content;
+      }
+
+      .status-badge.idle,
+      .upload-status.idle       { background: #1e2433; color: #94a3b8; }
+      .status-badge.recording   { background: #3b1111; color: #f87171; }
+      .status-badge.online      { background: #0d2818; color: #4ade80; }
+      .status-badge.offline     { background: #2d1a00; color: #fbbf24; }
+      .status-badge.error       { background: #3b1111; color: #f87171; }
+      .upload-status.uploading  { background: #0f1f3a; color: #60a5fa; }
+
+      /* ── Pending count ────────────────────────────────── */
+      .pending-count {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #94a3b8;
+        line-height: 1;
+      }
+      .pending-count.has-pending { color: #fbbf24; }
+
+      /* ── Footer note ──────────────────────────────────── */
+      .hint {
+        font-size: 0.72rem;
+        color: #4b5563;
+        text-align: center;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Offline Audio Recorder</h1>
+
+      <div class="controls">
+        <button id="btn-start">&#9679; Start</button>
+        <button id="btn-stop" disabled>&#9632; Stop</button>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item">
+          <label>Recording</label>
+          <span id="rec-status" class="status-badge idle">Idle</span>
+        </div>
+
+        <div class="status-item">
+          <label>Network</label>
+          <span id="net-badge" class="status-badge idle">Checking&hellip;</span>
+        </div>
+
+        <div class="status-item">
+          <label>Queued chunks</label>
+          <span id="pending-count" class="pending-count">0</span>
+        </div>
+
+        <div class="status-item">
+          <label>Upload</label>
+          <span id="upload-status" class="upload-status idle">Idle</span>
+        </div>
+      </div>
+
+      <p class="hint">
+        Chunks are stored in IndexedDB when offline and auto-uploaded when the network restores.
+        Open DevTools &rsaquo; Application &rsaquo; IndexedDB &rsaquo; AudioChunks to inspect.
+      </p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
